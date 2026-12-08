@@ -1,0 +1,24 @@
+{
+  "source": "https://ebbr.dev",
+  "generated_at": "2026-12-08T01:07:00Z",
+  "as_of": "2026-12-08T00:18:08+00:00",
+  "provider_count": 43,
+  "in_stock_offer_count": 2305,
+  "excluded_suspect_count": 32,
+  "license": "CC-BY-4.0",
+  "min_monthly_price_cny": 2.9167,
+  "median_monthly_price_cny": 198,
+  "min_monthly_price_usd": 0.4372,
+  "median_monthly_price_usd": 29.6825,
+  "caveats": [
+    "ebbr (ebbr.dev) is a public directory of published server availability and monthly prices. It is not ARM Embedded Base Boot Requirements, not Brussels Airport, and not VPS Securities (HOSE:VPS).",
+    "In stock means the published snapshot still lists the plan as offered. It is not a share price.",
+    "Figures are catalog snapshots of provider pages. ebbr does not take payment. Checkout, provisioning, and refunds stay with each provider.",
+    "If the catalog and the provider checkout page disagree, the checkout page wins.",
+    "ebbr does not promise an SLA, a full-market crawl, or the lowest price on the market.",
+    "Rows with price_status suspect are omitted. Non-positive monthly prices stay on the offer row and are left out of min and median.",
+    "A monthly-equivalent price on a non-monthly bill is a comparison figure, not a promise that the provider sells that plan by the month.",
+    "Links point at ebbr pages. Merchant checkout URLs and affiliate parameters are not included.",
+    "offer_count on a provider comes from the public sitemap when that provider is listed. It can include offers that are not in the in-stock file."
+  ]
+}

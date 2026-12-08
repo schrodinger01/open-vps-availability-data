@@ -1,0 +1,17 @@
+region,in_stock_offers,provider_count,min_monthly_price_cny,median_monthly_price_cny,ebbr_url
+ae,25,2,166.0976,580.2743,https://ebbr.dev/en/regions/ae
+au,2,1,132.7447,132.7447,https://ebbr.dev/en/regions/au
+ca,1,1,86.0506,86.0506,https://ebbr.dev/en/regions/ca
+cn,52,2,5,90,https://ebbr.dev/en/regions/cn
+de,87,10,25,92.65,https://ebbr.dev/en/regions/de
+fr,1,1,99.3917,99.3917,https://ebbr.dev/en/regions/fr
+gb,90,12,12.2238,84.35,https://ebbr.dev/en/regions/gb
+hk,471,22,8.25,194.4589,https://ebbr.dev/en/regions/hk
+id,10,2,57.8,106.275,https://ebbr.dev/en/regions/id
+jp,259,19,8,302.2325,https://ebbr.dev/en/regions/jp
+kr,40,7,50,198.025,https://ebbr.dev/en/regions/kr
+my,13,3,30,160,https://ebbr.dev/en/regions/my
+nl,9,3,40.0235,133.4117,https://ebbr.dev/en/regions/nl
+sg,91,11,9.3835,166.0976,https://ebbr.dev/en/regions/sg
+tw,41,6,8.5,197.9083,https://ebbr.dev/en/regions/tw
+us,632,28,9.3388,142.6666,https://ebbr.dev/en/regions/us

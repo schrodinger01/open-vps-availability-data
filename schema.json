@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ebbr Open VPS Availability snapshot",
+  "description": "Field dictionary for the public ebbr.dev in-stock server availability snapshot. Prices and counts are whatever the exporter wrote. This file does not contain a snapshot.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["providers", "offers_in_stock", "region_summary", "tag_summary", "metadata"],
+  "properties": {
+    "providers": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/provider"}
+    },
+    "offers_in_stock": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/offer"}
+    },
+    "region_summary": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/region"}
+    },
+    "tag_summary": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/tag"}
+    },
+    "metadata": {"$ref": "#/$defs/metadata"}
+  },
+  "$defs": {
+    "money": {
+      "type": ["number", "null"],
+      "description": "Monthly CNY, or null when no positive price was collected. Zero and negative values are not used as min or median. Null is not zero."
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "name",
+        "offer_count",
+        "in_stock_count",
+        "lowest_monthly_price_cny",
+        "median_monthly_price_cny",
+        "regions",
+        "route_tags",
+        "lastmod",
+        "ebbr_url"
+      ],
+      "properties": {
+        "slug": {"$ref": "#/$defs/slug"},
+        "name": {"type": "string"},
+        "offer_count": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "From GET /api/v1/sitemap/providers when the provider is listed. Null when the sitemap did not list the slug. This count can include offers that are not in offers_in_stock."
+        },
+        "in_stock_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Rows in offers_in_stock for this slug after suspect rows are removed."
+        },
+        "lowest_monthly_price_cny": {"$ref": "#/$defs/money"},
+        "median_monthly_price_cny": {"$ref": "#/$defs/money"},
+        "regions": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/slug"},
+          "description": "Sorted country slugs. CSV joins them with |. Empty means no country slug on the in-stock rows."
+        },
+        "route_tags": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/slug"},
+          "description": "Sorted public tag slugs. CSV joins them with |. The route label 9929 is stored as cu-9929, which is the public tag page."
+        },
+        "lastmod": {
+          "type": ["string", "null"],
+          "description": "Sitemap lastmod when present. Otherwise the latest price_updated_at or stock_checked_at on the in-stock rows. Null when neither exists."
+        },
+        "ebbr_url": {
+          "type": "string",
+          "pattern": "^https://ebbr.dev/en/providers/[a-z0-9][a-z0-9-]{0,62}$"
+        }
+      }
+    },
+    "offer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offer_id",
+        "provider_slug",
+        "provider_name",
+        "product_name",
+        "product_type",
+        "region",
+        "country",
+        "city",
+        "route_tags",
+        "cpu",
+        "ram_mb",
+        "disk_gb",
+        "native_amount",
+        "native_currency",
+        "billing_cycle",
+        "monthly_price_cny",
+        "availability",
+        "price_updated_at",
+        "stock_checked_at",
+        "ebbr_provider_url"
+      ],
+      "properties": {
+        "offer_id": {
+          "type": "string",
+          "description": "Public offer id from the catalog. Not a merchant SKU and not an affiliate id."
+        },
+        "provider_slug": {"$ref": "#/$defs/slug"},
+        "provider_name": {"type": "string"},
+        "product_name": {"type": "string"},
+        "product_type": {"type": "string", "description": "Catalog product_type, usually vps or dedicated. Empty if the API omitted it."},
+        "region": {
+          "type": ["string", "null"],
+          "description": "Same as country. This is the /en/regions/<slug> slug. Null when the catalog location has no country_slug. The exporter does not guess a region from free text."
+        },
+        "country": {"type": ["string", "null"], "description": "location.country_slug."},
+        "city": {"type": ["string", "null"], "description": "location.city_slug, for example jp-tokyo."},
+        "route_tags": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/slug"},
+          "description": "Public tag slugs from tag_details, tags, and known route labels. CSV joins them with |."
+        },
+        "cpu": {"type": ["integer", "null"], "minimum": 0, "description": "Known cpu spec, or null."},
+        "ram_mb": {"type": ["integer", "null"], "minimum": 0},
+        "disk_gb": {"type": ["integer", "null"], "minimum": 0},
+        "native_amount": {
+          "type": ["string", "null"],
+          "description": "Provider currency amount as published text. Not converted."
+        },
+        "native_currency": {"type": ["string", "null"]},
+        "billing_cycle": {"type": ["string", "null"]},
+        "monthly_price_cny": {
+          "type": ["number", "null"],
+          "description": "Catalog monthly_price_cny. May be 0. Non-positive values are ignored by min and median. Null means the catalog did not publish a comparable monthly CNY."
+        },
+        "availability": {"const": "in_stock"},
+        "price_updated_at": {"type": ["string", "null"], "description": "ISO-8601 UTC, or null."},
+        "stock_checked_at": {"type": ["string", "null"], "description": "ISO-8601 UTC, or null."},
+        "ebbr_provider_url": {
+          "type": "string",
+          "pattern": "^https://ebbr.dev/en/providers/[a-z0-9][a-z0-9-]{0,62}$",
+          "description": "ebbr provider page. Not a merchant checkout URL."
+        }
+      }
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "region",
+        "in_stock_offers",
+        "provider_count",
+        "min_monthly_price_cny",
+        "median_monthly_price_cny",
+        "ebbr_url"
+      ],
+      "properties": {
+        "region": {"$ref": "#/$defs/slug"},
+        "in_stock_offers": {"type": "integer", "minimum": 0},
+        "provider_count": {"type": "integer", "minimum": 0},
+        "min_monthly_price_cny": {"$ref": "#/$defs/money"},
+        "median_monthly_price_cny": {"$ref": "#/$defs/money"},
+        "ebbr_url": {
+          "type": "string",
+          "pattern": "^https://ebbr.dev/en/regions/[a-z0-9][a-z0-9-]{0,62}$"
+        }
+      }
+    },
+    "tag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tag",
+        "in_stock_offers",
+        "provider_count",
+        "min_monthly_price_cny",
+        "median_monthly_price_cny",
+        "ebbr_url"
+      ],
+      "properties": {
+        "tag": {"$ref": "#/$defs/slug"},
+        "in_stock_offers": {"type": "integer", "minimum": 0},
+        "provider_count": {"type": "integer", "minimum": 0},
+        "min_monthly_price_cny": {"$ref": "#/$defs/money"},
+        "median_monthly_price_cny": {"$ref": "#/$defs/money"},
+        "ebbr_url": {
+          "type": "string",
+          "pattern": "^https://ebbr.dev/en/tags/[a-z0-9][a-z0-9-]{0,62}$"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "generated_at",
+        "as_of",
+        "provider_count",
+        "in_stock_offer_count",
+        "excluded_suspect_count",
+        "license",
+        "min_monthly_price_cny",
+        "median_monthly_price_cny",
+        "min_monthly_price_usd",
+        "median_monthly_price_usd",
+        "caveats"
+      ],
+      "properties": {
+        "source": {"const": "https://ebbr.dev"},
+        "generated_at": {"type": "string", "description": "UTC time the exporter wrote the files."},
+        "as_of": {
+          "type": ["string", "null"],
+          "description": "Catalog meta.catalog.as_of, meta.as_of, or latest_observed_at. Null when the API did not send one."
+        },
+        "provider_count": {"type": "integer", "minimum": 0},
+        "in_stock_offer_count": {"type": "integer", "minimum": 0},
+        "excluded_suspect_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Distinct in-stock offer ids dropped because price_status was suspect."
+        },
+        "license": {"const": "CC-BY-4.0"},
+        "min_monthly_price_cny": {"$ref": "#/$defs/money"},
+        "median_monthly_price_cny": {"$ref": "#/$defs/money"},
+        "min_monthly_price_usd": {
+          "type": ["number", "null"],
+          "description": "From price.comparison_monthly_usd when it is positive and fx_state is missing or fresh. Null when no such price was present. The exporter does not invent an exchange rate."
+        },
+        "median_monthly_price_usd": {"type": ["number", "null"]},
+        "caveats": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}
