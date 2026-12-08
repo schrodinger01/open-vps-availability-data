@@ -1,6 +1,9 @@
 # Weekly public snapshot. Copy scripts/export_open_vps_dataset.py into this
-# repository before the first run. The job uses the default GITHUB_TOKEN only.
-# It does not read secrets, a database, or affiliate credentials.
+# repository before the first run. The job uses the default GITHUB_TOKEN to
+# commit the snapshot here. It may also use the HF_TOKEN secret, only to sync
+# the published snapshot to the Hugging Face dataset
+# schrodinger01/open-vps-availability-data. It does not read a database or
+# affiliate credentials.
 name: Refresh open VPS availability snapshot
 
 on:
@@ -43,3 +46,23 @@ jobs:
             git commit -m "Refresh public VPS availability snapshot"
             git push
           fi
+
+      - name: Sync snapshot to Hugging Face dataset
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HF_TOKEN:-}" ]; then
+            echo "::warning::HF_TOKEN secret is not set; skipping Hugging Face sync."
+            exit 0
+          fi
+          python -m pip install --quiet "huggingface_hub==2.6.0"
+          stage="$RUNNER_TEMP/hf-dataset-upload"
+          rm -rf "$stage"
+          mkdir -p "$stage/data"
+          cp -a data/. "$stage/data/"
+          cp schema.json "$stage/schema.json"
+          cp DATASET_CARD.md "$stage/README.md"
+          hf upload schrodinger01/open-vps-availability-data "$stage" . \
+            --repo-type dataset \
+            --commit-message "Sync snapshot from GitHub schrodinger01/open-vps-availability-data"
