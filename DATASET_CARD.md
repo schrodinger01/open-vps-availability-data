@@ -32,10 +32,11 @@ Upload the `data/` directory produced by `scripts/export_open_vps_dataset.py` ne
 - Rows with `price_status` `suspect` are omitted. Non-positive monthly prices are left out of min and median.
 - A monthly-equivalent price on a non-monthly bill is a comparison figure.
 - Offer links point at `https://ebbr.dev/en/providers/<slug>`. Merchant checkout URLs and affiliate parameters are not in the files.
-- The Hugging Face dataset repo does not exist until you create it. A placeholder name is `<your-hf-user>/open-vps-availability-data`.
+- The dataset is publicly hosted on Hugging Face at https://huggingface.co/datasets/schrodinger01/open-vps-availability-data under CC BY 4.0.
 
 ## Links
 
+- Hugging Face: https://huggingface.co/datasets/schrodinger01/open-vps-availability-data
 - Catalog: https://ebbr.dev
 - Japan: https://ebbr.dev/en/regions/jp
 - CN2 GIA: https://ebbr.dev/en/tags/cn2-gia

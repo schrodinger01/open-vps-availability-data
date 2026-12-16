@@ -1,0 +1,23 @@
+{
+  "description": "Default sample pages for the Firecrawl vendor plan extractor. Three targets cap an accidental live run. Public JSON catalogs are not listed here.",
+  "targets": [
+    {
+      "provider_slug": "racknerd",
+      "provider_name": "RackNerd",
+      "url": "https://www.racknerd.com/kvm-vps",
+      "note": "English KVM plan table. USD yearly and monthly prices. ORDER NOW is not stock, so availability stays unknown."
+    },
+    {
+      "provider_slug": "spartanhost",
+      "provider_name": "SpartanHost",
+      "url": "https://spartanhost.org/vps",
+      "note": "English cards and tables. USD monthly. OUT OF STOCK is out_of_stock. Order links stay unknown."
+    },
+    {
+      "provider_slug": "yecaoyun",
+      "provider_name": "野草云",
+      "url": "https://www.yecaoyun.com/Virtual/hk_amd_vps.html",
+      "note": "Chinese Hong Kong AMD VPS tables. CNY 元/月. Groups come from 优质BGP, 精品BGP, and 国际BGP. 立即购买 is not stock."
+    }
+  ]
+}
