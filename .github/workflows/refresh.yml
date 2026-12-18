@@ -1,4 +1,4 @@
-# Weekly public snapshot. Copy scripts/export_open_vps_dataset.py into this
+# Daily public snapshot. Copy scripts/export_open_vps_dataset.py into this
 # repository before the first run. The job uses the default GITHUB_TOKEN to
 # commit the snapshot here. It may also use the HF_TOKEN secret, only to sync
 # the published snapshot to the Hugging Face dataset
@@ -8,7 +8,7 @@ name: Refresh open VPS availability snapshot
 
 on:
   schedule:
-    - cron: "0 3 * * 1"
+    - cron: "0 3 * * *"
   workflow_dispatch:
 
 permissions:
