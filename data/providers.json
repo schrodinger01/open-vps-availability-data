@@ -1,16 +1,33 @@
 [
   {
-    "slug": "acebgp",
-    "name": "acebgp",
+    "slug": "aaitr",
+    "name": "aaitr",
     "offer_count": null,
-    "in_stock_count": 12,
+    "in_stock_count": 2,
+    "lowest_monthly_price_cny": 149.6529,
+    "median_monthly_price_cny": 577.0651,
+    "regions": [],
+    "route_tags": [
+      "residential-ip"
+    ],
+    "lastmod": "2026-12-23T09:04:31+00:00",
+    "ebbr_url": "https://ebbr.dev/en/providers/aaitr"
+  },
+  {
+    "slug": "acebgp",
+    "name": "ACEBGP",
+    "offer_count": null,
+    "in_stock_count": 202,
     "lowest_monthly_price_cny": 29.8,
-    "median_monthly_price_cny": 44.4,
+    "median_monthly_price_cny": 49,
     "regions": [
       "de",
       "gb",
       "hk",
+      "jp",
       "kr",
+      "sg",
+      "tw",
       "us"
     ],
     "route_tags": [
@@ -20,16 +37,16 @@
       "native-ip",
       "residential-ip"
     ],
-    "lastmod": "2026-11-07T07:22:24Z",
+    "lastmod": "2026-12-23T08:40:25Z",
     "ebbr_url": "https://ebbr.dev/en/providers/acebgp"
   },
   {
     "slug": "akile",
     "name": "AkileCloud",
     "offer_count": null,
-    "in_stock_count": 106,
+    "in_stock_count": 104,
     "lowest_monthly_price_cny": 20.825,
-    "median_monthly_price_cny": 197.9083,
+    "median_monthly_price_cny": 197.9121,
     "regions": [
       "de",
       "hk",
@@ -44,7 +61,7 @@
       "cu-9929",
       "native-ip"
     ],
-    "lastmod": "2026-12-22T05:09:51Z",
+    "lastmod": "2026-12-22T11:35:37Z",
     "ebbr_url": "https://ebbr.dev/en/providers/akile"
   },
   {
@@ -74,7 +91,7 @@
     "route_tags": [
       "residential-ip"
     ],
-    "lastmod": "2026-12-22T07:56:36+00:00",
+    "lastmod": "2026-12-23T09:19:31+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/attvps"
   },
   {
@@ -92,7 +109,7 @@
     "route_tags": [
       "cu-9929"
     ],
-    "lastmod": "2026-12-22T07:51:51+00:00",
+    "lastmod": "2026-12-23T09:07:50+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/backwaves"
   },
   {
@@ -113,16 +130,16 @@
       "cmin2",
       "cn2-gia"
     ],
-    "lastmod": "2026-12-22T07:45:57+00:00",
+    "lastmod": "2026-12-23T09:21:55+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/bandwagonhost"
   },
   {
     "slug": "bytevirt",
     "name": "bytevirt",
     "offer_count": null,
-    "in_stock_count": 50,
+    "in_stock_count": 48,
     "lowest_monthly_price_cny": 4.3006,
-    "median_monthly_price_cny": 134.0375,
+    "median_monthly_price_cny": 137.3885,
     "regions": [
       "hk",
       "jp",
@@ -133,7 +150,7 @@
     "route_tags": [
       "cn2-gia"
     ],
-    "lastmod": "2026-12-22T05:45:33Z",
+    "lastmod": "2026-12-22T13:10:47Z",
     "ebbr_url": "https://ebbr.dev/en/providers/bytevirt"
   },
   {
@@ -149,7 +166,7 @@
     "route_tags": [
       "residential-ip"
     ],
-    "lastmod": "2026-12-22T07:56:38+00:00",
+    "lastmod": "2026-12-23T09:19:34+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/cblnk"
   },
   {
@@ -167,21 +184,21 @@
       "us"
     ],
     "route_tags": [],
-    "lastmod": "2026-12-22T07:57:15+00:00",
+    "lastmod": "2026-12-23T09:20:12+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/churros"
   },
   {
     "slug": "cloudleadinno",
     "name": "CloudLeadInno",
     "offer_count": null,
-    "in_stock_count": 16,
+    "in_stock_count": 4,
     "lowest_monthly_price_cny": 40.2113,
     "median_monthly_price_cny": 93.8263,
     "regions": [
       "gb"
     ],
     "route_tags": [],
-    "lastmod": "2026-12-22T07:44:31+00:00",
+    "lastmod": "2026-12-23T09:16:57+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/cloudleadinno"
   },
   {
@@ -201,16 +218,16 @@
       "cu-9929",
       "residential-ip"
     ],
-    "lastmod": "2026-12-10T10:47:30Z",
+    "lastmod": "2026-12-23T09:20:38Z",
     "ebbr_url": "https://ebbr.dev/en/providers/cstonecloud"
   },
   {
     "slug": "cubecloud",
     "name": "cubecloud",
     "offer_count": null,
-    "in_stock_count": 132,
+    "in_stock_count": 138,
     "lowest_monthly_price_cny": 39.074,
-    "median_monthly_price_cny": 379.0163,
+    "median_monthly_price_cny": 377.3097,
     "regions": [
       "hk"
     ],
@@ -222,9 +239,9 @@
     "slug": "dedione",
     "name": "DediOne",
     "offer_count": null,
-    "in_stock_count": 67,
+    "in_stock_count": 71,
     "lowest_monthly_price_cny": 11.7229,
-    "median_monthly_price_cny": 529.4483,
+    "median_monthly_price_cny": 402.1126,
     "regions": [
       "cn",
       "kr",
@@ -235,8 +252,22 @@
       "cn2-gia",
       "cu-9929"
     ],
-    "lastmod": "2026-12-22T06:59:50Z",
+    "lastmod": "2026-12-22T18:05:54Z",
     "ebbr_url": "https://ebbr.dev/en/providers/dedione"
+  },
+  {
+    "slug": "digirdp",
+    "name": "DigiRDP",
+    "offer_count": null,
+    "in_stock_count": 185,
+    "lowest_monthly_price_cny": 20.1056,
+    "median_monthly_price_cny": 127.2686,
+    "regions": [],
+    "route_tags": [
+      "residential-ip"
+    ],
+    "lastmod": "2026-12-23T08:58:30Z",
+    "ebbr_url": "https://ebbr.dev/en/providers/digirdp"
   },
   {
     "slug": "dotdotnetworks",
@@ -265,7 +296,7 @@
       "gb"
     ],
     "route_tags": [],
-    "lastmod": "2026-12-22T07:58:07+00:00",
+    "lastmod": "2026-12-23T09:22:14+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/ethernetservers"
   },
   {
@@ -277,7 +308,7 @@
     "median_monthly_price_cny": 80.4225,
     "regions": [],
     "route_tags": [],
-    "lastmod": "2026-12-22T07:30:28+00:00",
+    "lastmod": "2026-12-23T09:14:29+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/flawlessnode"
   },
   {
@@ -293,16 +324,16 @@
       "us"
     ],
     "route_tags": [],
-    "lastmod": "2026-12-22T07:41:17+00:00",
+    "lastmod": "2026-12-23T08:23:34+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/fxtransit"
   },
   {
     "slug": "greencloudvps",
     "name": "GreenCloudVPS",
     "offer_count": null,
-    "in_stock_count": 158,
+    "in_stock_count": 156,
     "lowest_monthly_price_cny": 25.132,
-    "median_monthly_price_cny": 154.1432,
+    "median_monthly_price_cny": 164.196,
     "regions": [
       "de",
       "gb",
@@ -332,14 +363,18 @@
     "slug": "hostdare",
     "name": "HostDare",
     "offer_count": null,
-    "in_stock_count": 35,
+    "in_stock_count": 38,
     "lowest_monthly_price_cny": 20.0386,
-    "median_monthly_price_cny": 103.0863,
+    "median_monthly_price_cny": 102.1644,
     "regions": [
       "jp"
     ],
-    "route_tags": [],
-    "lastmod": "2026-12-22T03:42:14Z",
+    "route_tags": [
+      "cmin2",
+      "cn2-gia",
+      "cu-9929"
+    ],
+    "lastmod": "2026-12-23T04:26:38Z",
     "ebbr_url": "https://ebbr.dev/en/providers/hostdare"
   },
   {
@@ -353,7 +388,7 @@
       "us"
     ],
     "route_tags": [],
-    "lastmod": "2026-12-22T07:52:17+00:00",
+    "lastmod": "2026-12-23T09:08:16+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/hostease"
   },
   {
@@ -383,16 +418,16 @@
       "us"
     ],
     "route_tags": [],
-    "lastmod": "2026-12-22T07:51:54+00:00",
+    "lastmod": "2026-12-23T09:07:53+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/ioncloud"
   },
   {
     "slug": "isvoro",
     "name": "Isvoro",
     "offer_count": null,
-    "in_stock_count": 102,
-    "lowest_monthly_price_cny": 11.6658,
-    "median_monthly_price_cny": 72.6659,
+    "in_stock_count": 78,
+    "lowest_monthly_price_cny": 14.9,
+    "median_monthly_price_cny": 74.5417,
     "regions": [
       "de",
       "gb",
@@ -406,7 +441,7 @@
       "cu-9929",
       "residential-ip"
     ],
-    "lastmod": "2026-12-21T04:26:31Z",
+    "lastmod": "2026-12-23T08:23:51Z",
     "ebbr_url": "https://ebbr.dev/en/providers/isvoro"
   },
   {
@@ -458,30 +493,56 @@
     "ebbr_url": "https://ebbr.dev/en/providers/liuliuyun"
   },
   {
+    "slug": "nosla",
+    "name": "Nosla",
+    "offer_count": null,
+    "in_stock_count": 3,
+    "lowest_monthly_price_cny": null,
+    "median_monthly_price_cny": null,
+    "regions": [
+      "jp"
+    ],
+    "route_tags": [],
+    "lastmod": "2026-12-23T07:49:17+00:00",
+    "ebbr_url": "https://ebbr.dev/en/providers/nosla"
+  },
+  {
     "slug": "novixlink",
     "name": "NovixLink",
     "offer_count": null,
-    "in_stock_count": 1,
+    "in_stock_count": 2,
     "lowest_monthly_price_cny": 23.1714,
-    "median_monthly_price_cny": 23.1714,
+    "median_monthly_price_cny": 30.1367,
     "regions": [
       "de"
     ],
     "route_tags": [],
-    "lastmod": "2026-12-22T07:31:29+00:00",
+    "lastmod": "2026-12-23T08:19:06+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/novixlink"
   },
   {
     "slug": "orangevps",
     "name": "OrangeVPS",
     "offer_count": null,
-    "in_stock_count": 5,
+    "in_stock_count": 6,
     "lowest_monthly_price_cny": 12.1974,
-    "median_monthly_price_cny": 36.7933,
+    "median_monthly_price_cny": 43.4952,
     "regions": [],
     "route_tags": [],
-    "lastmod": "2026-12-22T07:26:33Z",
+    "lastmod": "2026-12-23T05:38:06Z",
     "ebbr_url": "https://ebbr.dev/en/providers/orangevps"
+  },
+  {
+    "slug": "panstar",
+    "name": "PanStar",
+    "offer_count": null,
+    "in_stock_count": 6,
+    "lowest_monthly_price_cny": 46.8461,
+    "median_monthly_price_cny": 294.8156,
+    "regions": [],
+    "route_tags": [],
+    "lastmod": "2026-12-08T04:58:08Z",
+    "ebbr_url": "https://ebbr.dev/en/providers/panstar"
   },
   {
     "slug": "racknerd",
@@ -494,7 +555,7 @@
       "gb"
     ],
     "route_tags": [],
-    "lastmod": "2026-12-22T07:45:54+00:00",
+    "lastmod": "2026-12-23T09:21:53+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/racknerd"
   },
   {
@@ -506,24 +567,23 @@
     "median_monthly_price_cny": 26,
     "regions": [],
     "route_tags": [],
-    "lastmod": "2026-12-22T07:30:32+00:00",
+    "lastmod": "2026-12-23T09:14:32+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/sadidc"
   },
   {
     "slug": "sixtynet",
     "name": "sixtynet",
     "offer_count": null,
-    "in_stock_count": 8,
+    "in_stock_count": 5,
     "lowest_monthly_price_cny": 134.0375,
-    "median_monthly_price_cny": 368.6033,
+    "median_monthly_price_cny": 268.0751,
     "regions": [
       "us"
     ],
     "route_tags": [
-      "cu-9929",
-      "residential-ip"
+      "cu-9929"
     ],
-    "lastmod": "2026-12-15T14:10:13Z",
+    "lastmod": "2026-12-23T08:39:54Z",
     "ebbr_url": "https://ebbr.dev/en/providers/sixtynet"
   },
   {
@@ -538,7 +598,7 @@
       "us"
     ],
     "route_tags": [],
-    "lastmod": "2026-12-22T07:51:46+00:00",
+    "lastmod": "2026-12-23T09:07:44+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/skywolf"
   },
   {
@@ -552,21 +612,21 @@
       "us"
     ],
     "route_tags": [],
-    "lastmod": "2026-12-21T11:31:36Z",
+    "lastmod": "2026-12-22T18:16:20Z",
     "ebbr_url": "https://ebbr.dev/en/providers/spartanhost"
   },
   {
     "slug": "tyyun",
     "name": "Ty云科技",
     "offer_count": null,
-    "in_stock_count": 9,
-    "lowest_monthly_price_cny": 20,
-    "median_monthly_price_cny": 55,
+    "in_stock_count": 1,
+    "lowest_monthly_price_cny": 400,
+    "median_monthly_price_cny": 400,
     "regions": [
       "hk"
     ],
     "route_tags": [],
-    "lastmod": "2026-12-22T07:41:12+00:00",
+    "lastmod": "2026-12-23T08:23:29+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/tyyun"
   },
   {
@@ -580,14 +640,14 @@
     "route_tags": [
       "native-ip"
     ],
-    "lastmod": "2026-12-22T07:41:15+00:00",
+    "lastmod": "2026-12-23T08:23:32+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/vpckr"
   },
   {
     "slug": "wepc",
     "name": "wepc",
     "offer_count": null,
-    "in_stock_count": 36,
+    "in_stock_count": 37,
     "lowest_monthly_price_cny": 39.5411,
     "median_monthly_price_cny": 133.3674,
     "regions": [
@@ -632,7 +692,7 @@
     "slug": "ygvps",
     "name": "YGVPS",
     "offer_count": null,
-    "in_stock_count": 222,
+    "in_stock_count": 226,
     "lowest_monthly_price_cny": 2.9167,
     "median_monthly_price_cny": 100,
     "regions": [
@@ -640,10 +700,13 @@
       "de",
       "hk",
       "jp",
+      "my",
       "sg",
       "us"
     ],
     "route_tags": [
+      "cmin2",
+      "cu-9929",
       "residential-ip"
     ],
     "lastmod": "2026-12-17T03:27:25Z",
@@ -664,16 +727,16 @@
     "route_tags": [
       "native-ip"
     ],
-    "lastmod": "2026-12-22T07:56:25+00:00",
+    "lastmod": "2026-12-23T09:09:49+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/yinnet"
   },
   {
     "slug": "ytnet",
     "name": "YT.NET",
     "offer_count": null,
-    "in_stock_count": 24,
+    "in_stock_count": 21,
     "lowest_monthly_price_cny": 21,
-    "median_monthly_price_cny": 54,
+    "median_monthly_price_cny": 50,
     "regions": [
       "de",
       "hk",
@@ -681,24 +744,22 @@
       "us"
     ],
     "route_tags": [],
-    "lastmod": "2026-12-22T05:47:36Z",
+    "lastmod": "2026-12-23T08:23:57Z",
     "ebbr_url": "https://ebbr.dev/en/providers/ytnet"
   },
   {
     "slug": "yunyoo",
     "name": "yunyoo",
     "offer_count": null,
-    "in_stock_count": 15,
+    "in_stock_count": 11,
     "lowest_monthly_price_cny": 15.99,
     "median_monthly_price_cny": 37.99,
     "regions": [
       "gb",
-      "hk",
-      "jp",
       "us"
     ],
     "route_tags": [],
-    "lastmod": "2026-12-22T05:59:03Z",
+    "lastmod": "2026-12-23T07:58:59Z",
     "ebbr_url": "https://ebbr.dev/en/providers/yunyoo"
   },
   {
@@ -714,16 +775,16 @@
     "route_tags": [
       "native-ip"
     ],
-    "lastmod": "2026-12-22T07:37:26+00:00",
+    "lastmod": "2026-12-23T09:23:15+00:00",
     "ebbr_url": "https://ebbr.dev/en/providers/zmyhost"
   },
   {
     "slug": "zorocloud",
     "name": "zorocloud",
     "offer_count": null,
-    "in_stock_count": 309,
+    "in_stock_count": 339,
     "lowest_monthly_price_cny": 25.415,
-    "median_monthly_price_cny": 179.55,
+    "median_monthly_price_cny": 169.15,
     "regions": [
       "de",
       "gb",
@@ -741,7 +802,7 @@
       "cn2-gia",
       "cu-9929"
     ],
-    "lastmod": "2026-12-19T07:43:03Z",
+    "lastmod": "2026-12-22T13:20:12Z",
     "ebbr_url": "https://ebbr.dev/en/providers/zorocloud"
   }
 ]
