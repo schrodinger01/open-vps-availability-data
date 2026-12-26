@@ -196,11 +196,11 @@ Snapshot of published in-stock server availability from [ebbr.dev](https://ebbr.
 
 | | |
 | --- | --- |
-| as_of | 2026-12-25T09:19:58+00:00 |
-| generated_at | 2026-12-25T10:09:59Z |
-| providers | 52 |
-| in-stock offers | 3510 |
-| excluded suspect rows | 37 |
+| as_of | 2026-12-26T03:51:14+00:00 |
+| generated_at | 2026-12-26T09:40:42Z |
+| providers | 49 |
+| in-stock offers | 3444 |
+| excluded suspect rows | 36 |
 
 Min monthly CNY uses positive prices in this snapshot only. A blank cell was not collected. This is not a market-wide low.
 
@@ -208,36 +208,36 @@ Min monthly CNY uses positive prices in this snapshot only. A blank cell was not
 
 | Region | In-stock offers | Providers | Min monthly CNY |
 | --- | --- | --- | --- |
-| [us](https://ebbr.dev/en/regions/us) | 856 | 34 | 9.1447 |
-| [hk](https://ebbr.dev/en/regions/hk) | 560 | 23 | 8.25 |
-| [my](https://ebbr.dev/en/regions/my) | 314 | 4 | 22.1811 |
-| [jp](https://ebbr.dev/en/regions/jp) | 255 | 23 | 8 |
-| [sg](https://ebbr.dev/en/regions/sg) | 252 | 15 | 9.4531 |
-| [de](https://ebbr.dev/en/regions/de) | 142 | 15 | 12.4436 |
-| [gb](https://ebbr.dev/en/regions/gb) | 131 | 14 | 12.3145 |
+| [us](https://ebbr.dev/en/regions/us) | 840 | 33 | 9.0889 |
+| [hk](https://ebbr.dev/en/regions/hk) | 552 | 24 | 8.25 |
+| [my](https://ebbr.dev/en/regions/my) | 310 | 3 | 22.0809 |
+| [jp](https://ebbr.dev/en/regions/jp) | 256 | 23 | 8 |
+| [sg](https://ebbr.dev/en/regions/sg) | 255 | 15 | 9.3955 |
+| [de](https://ebbr.dev/en/regions/de) | 134 | 14 | 12.3677 |
+| [gb](https://ebbr.dev/en/regions/gb) | 128 | 14 | 12.2395 |
 | [kr](https://ebbr.dev/en/regions/kr) | 65 | 7 | 50 |
 
 ### Route tags
 
 | Tag | In-stock offers | Providers | Min monthly CNY |
 | --- | --- | --- | --- |
-| [native-ip](https://ebbr.dev/en/tags/native-ip) | 311 | 12 | 9.1447 |
-| [residential-ip](https://ebbr.dev/en/tags/residential-ip) | 285 | 12 | 24.9167 |
-| [cn2-gia](https://ebbr.dev/en/tags/cn2-gia) | 246 | 9 | 20.093 |
-| [cu-9929](https://ebbr.dev/en/tags/cu-9929) | 192 | 13 | 22.3947 |
-| [cmin2](https://ebbr.dev/en/tags/cmin2) | 109 | 7 | 20.093 |
+| [native-ip](https://ebbr.dev/en/tags/native-ip) | 300 | 11 | 9.0889 |
+| [residential-ip](https://ebbr.dev/en/tags/residential-ip) | 281 | 11 | 24.9167 |
+| [cn2-gia](https://ebbr.dev/en/tags/cn2-gia) | 244 | 9 | 19.9705 |
+| [cu-9929](https://ebbr.dev/en/tags/cu-9929) | 188 | 13 | 22.2581 |
+| [cmin2](https://ebbr.dev/en/tags/cmin2) | 108 | 7 | 19.9705 |
 | [cmi](https://ebbr.dev/en/tags/cmi) | 16 | 1 | 24.9167 |
 
 ### Providers
 
 | Provider | In-stock offers | Min monthly CNY |
 | --- | --- | --- |
-| [svr4u](https://ebbr.dev/en/providers/svr4u) | 509 | 9.5179 |
-| [digirdp](https://ebbr.dev/en/providers/digirdp) | 457 | 6.7201 |
-| [zorocloud](https://ebbr.dev/en/providers/zorocloud) | 300 | 25.33 |
-| [ygvps](https://ebbr.dev/en/providers/ygvps) | 221 | 2.9167 |
-| [bandwagonhost](https://ebbr.dev/en/providers/bandwagonhost) | 200 | 55.9951 |
+| [svr4u](https://ebbr.dev/en/providers/svr4u) | 509 | 9.4749 |
+| [digirdp](https://ebbr.dev/en/providers/digirdp) | 457 | 6.6791 |
+| [zorocloud](https://ebbr.dev/en/providers/zorocloud) | 297 | 25.33 |
+| [bandwagonhost](https://ebbr.dev/en/providers/bandwagonhost) | 200 | 55.6536 |
+| [ygvps](https://ebbr.dev/en/providers/ygvps) | 195 | 2.9167 |
 | [acebgp](https://ebbr.dev/en/providers/acebgp) | 190 | 25.33 |
 | [lisahost](https://ebbr.dev/en/providers/lisahost) | 170 | 24.9167 |
-| [greencloudvps](https://ebbr.dev/en/providers/greencloudvps) | 157 | 25.2003 |
+| [greencloudvps](https://ebbr.dev/en/providers/greencloudvps) | 157 | 25.0466 |
 <!-- AUTO-SUMMARY:END -->

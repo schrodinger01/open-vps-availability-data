@@ -1,7 +1,7 @@
 tag,in_stock_offers,provider_count,min_monthly_price_cny,median_monthly_price_cny,ebbr_url
 cmi,16,1,24.9167,94.0834,https://ebbr.dev/en/tags/cmi
-cmin2,109,7,20.093,170.05,https://ebbr.dev/en/tags/cmin2
-cn2-gia,246,9,20.093,1061.7052,https://ebbr.dev/en/tags/cn2-gia
-cu-9929,192,13,22.3947,99.0834,https://ebbr.dev/en/tags/cu-9929
-native-ip,311,12,9.1447,89,https://ebbr.dev/en/tags/native-ip
-residential-ip,285,12,24.9167,169,https://ebbr.dev/en/tags/residential-ip
+cmin2,108,7,19.9705,174.525,https://ebbr.dev/en/tags/cmin2
+cn2-gia,244,9,19.9705,1068.612,https://ebbr.dev/en/tags/cn2-gia
+cu-9929,188,13,22.2581,109.5373,https://ebbr.dev/en/tags/cu-9929
+native-ip,300,11,9.0889,89,https://ebbr.dev/en/tags/native-ip
+residential-ip,281,11,24.9167,169,https://ebbr.dev/en/tags/residential-ip
