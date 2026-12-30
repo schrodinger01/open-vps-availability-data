@@ -148,17 +148,33 @@ class ExtractCliTests(unittest.TestCase):
             self.assertEqual(list(payload["metadata"]), METADATA_FIELDS)
             self.assertEqual(payload["metadata"]["mode"], "fixtures")
             self.assertRegex(payload["metadata"]["generated_at"], STAMP_RE)
-            self.assertEqual(payload["metadata"]["targets_requested"], 3)
-            self.assertEqual(payload["metadata"]["targets_processed"], 3)
+            self.assertEqual(payload["metadata"]["targets_requested"], 15)
+            self.assertEqual(payload["metadata"]["targets_processed"], 15)
             self.assertEqual(payload["metadata"]["plans_extracted"], len(payload["plans"]))
-            self.assertEqual(payload["metadata"]["credits_used_reported"], 3)
+            self.assertEqual(payload["metadata"]["credits_used_reported"], 15)
             self.assertIsInstance(payload["metadata"]["caveats"], list)
             self.assertTrue(payload["metadata"]["caveats"])
             self.assertTrue(any("fixtures" in item for item in payload["metadata"]["caveats"]))
             self.assertTrue(all(isinstance(item, str) and item for item in payload["metadata"]["caveats"]))
             self.assertEqual(
                 [item["provider_slug"] for item in payload["targets"]],
-                ["racknerd", "spartanhost", "yecaoyun"],
+                [
+                    "racknerd",
+                    "spartanhost",
+                    "yecaoyun",
+                    "evoxt",
+                    "greencloudvps",
+                    "orangevps",
+                    "dedione",
+                    "bagevm",
+                    "cloudcone",
+                    "zgovps",
+                    "dogyun",
+                    "liuliuyun",
+                    "digitalvirt",
+                    "ygvps",
+                    "yinnet",
+                ],
             )
             self.assertEqual(sum(item["plans_extracted"] for item in payload["targets"]), len(payload["plans"]))
             for item in payload["targets"]:
@@ -170,7 +186,12 @@ class ExtractCliTests(unittest.TestCase):
                 self.assertIn(plan["availability"], {"in_stock", "out_of_stock", "unknown"})
                 self.assertIn(
                     plan["extraction_method"],
-                    {"firecrawl_markdown_table", "firecrawl_markdown_card"},
+                    {
+                        "firecrawl_markdown_table",
+                        "firecrawl_markdown_card",
+                        "firecrawl_markdown_list",
+                        "firecrawl_markdown_line",
+                    },
                 )
             with out_csv.open(encoding="utf-8", newline="") as handle:
                 rows = list(csv.DictReader(handle))
@@ -357,7 +378,7 @@ class ExtractCliTests(unittest.TestCase):
             )
             self.assertEqual(code, 0)
             payload = json.loads(out_json.read_text(encoding="utf-8"))
-        self.assertEqual(payload["metadata"]["targets_requested"], 3)
+        self.assertEqual(payload["metadata"]["targets_requested"], 15)
         self.assertEqual(payload["metadata"]["targets_processed"], 1)
         self.assertEqual(payload["metadata"]["credits_used_reported"], 1)
         self.assertEqual([item["provider_slug"] for item in payload["targets"]], ["racknerd"])
@@ -458,22 +479,35 @@ class ExtractCliTests(unittest.TestCase):
 
 
 class TargetFileTests(unittest.TestCase):
-    def test_default_targets_are_the_three_sample_pages(self) -> None:
+    def test_default_targets_are_the_fifteen_sample_pages(self) -> None:
         payload = json.loads(TARGETS.read_text(encoding="utf-8"))
         targets = payload["targets"]
+        self.assertEqual(len(targets), 15)
+        self.assertEqual(MOD.DEFAULT_LIMIT, 15)
         self.assertEqual(
             [(item["provider_slug"], item["url"]) for item in targets],
             [
                 ("racknerd", "https://www.racknerd.com/kvm-vps"),
                 ("spartanhost", "https://spartanhost.org/vps"),
                 ("yecaoyun", "https://www.yecaoyun.com/Virtual/hk_amd_vps.html"),
+                ("evoxt", "https://evoxt.com/pricing/"),
+                ("greencloudvps", "https://greencloudvps.com/billing/store/budget-kvm-sale"),
+                ("orangevps", "https://portal.orangevps.com/store/vps-budget"),
+                ("dedione", "https://dedione.com/store/special-vps-plans"),
+                ("bagevm", "https://www.bagevm.com/index.php/store/hong-kong-lite-servers"),
+                ("cloudcone", "https://cloudcone.com/vps/"),
+                ("zgovps", "https://clients.zgovps.com/index.php?/cart/special-offer/"),
+                ("dogyun", "https://www.dogyun.com/product/vps"),
+                ("liuliuyun", "https://www.666clouds.com/shop"),
+                ("digitalvirt", "https://digitalvirt.com/store/hk-vps-premium"),
+                ("ygvps", "https://ygvps.net/cart?fid=1&gid=14"),
+                ("yinnet", "https://www.yin-net.com/index.php?rp=/store/krisp"),
             ],
         )
-        self.assertEqual([item["provider_name"] for item in targets], ["RackNerd", "SpartanHost", "野草云"])
         blob = TARGETS.read_text(encoding="utf-8").casefold()
-        self.assertNotIn("bandwagon", blob)
+        self.assertNotIn("bandwagonhost.com", blob)
         names = {path.name for path in FIXTURES.glob("*.json")}
-        self.assertEqual(names, {"racknerd.json", "spartanhost.json", "yecaoyun.json"})
+        self.assertEqual(names, {f"{item['provider_slug']}.json" for item in targets})
 
     def test_env_example_and_gitignore(self) -> None:
         example = (REPO / ".env.example").read_text(encoding="utf-8")
@@ -705,6 +739,300 @@ VPS from $2.24/mo
         self.assertEqual(plans[0]["native_amount"], "26.99")
         self.assertEqual(plans[0]["billing_cycle"], "yearly")
 
+    def test_numeric_stock_zero_and_positive_with_order_buttons(self) -> None:
+        plans = self.extract(
+            """
+## Numeric inventory
+
+| Plan | RAM | Disk | Price | Status |
+| --- | --- | --- | --- | --- |
+| ZeroAvail | 1 GB | 20 GB SSD | $5/mo | [Order Now](https://example.com/1) 0 Available |
+| ZeroInStock | 1 GB | 20 GB SSD | $6/mo | ORDER NOW 0 in stock |
+| ZeroZh | 1 GB | 20 GB SSD | ¥29/月 | [立即购买](https://example.com/2) 剩余 0 |
+| ZeroKucun | 1 GB | 20 GB SSD | ¥35/月 | 库存 0 |
+| PosAvail | 2 GB | 40 GB SSD | $10/mo | [Order Now](https://example.com/3) 185 Available |
+| PosInStock | 2 GB | 40 GB SSD | $12/mo | 5 in stock |
+| PosZh | 2 GB | 40 GB SSD | ¥58/月 | [立即购买](https://example.com/4) 库存100 |
+| ButtonOnlyEn | 1 GB | 20 GB SSD | $7/mo | [ORDER NOW](https://example.com/5) |
+| ButtonOnlyZh | 1 GB | 20 GB SSD | ¥39/月 | [立即购买](https://example.com/6) |
+"""
+        )
+        self.assertEqual(
+            [(plan["product_name"], plan["availability"]) for plan in plans],
+            [
+                ("ZeroAvail", "out_of_stock"),
+                ("ZeroInStock", "out_of_stock"),
+                ("ZeroZh", "out_of_stock"),
+                ("ZeroKucun", "out_of_stock"),
+                ("PosAvail", "in_stock"),
+                ("PosInStock", "in_stock"),
+                ("PosZh", "in_stock"),
+                ("ButtonOnlyEn", "unknown"),
+                ("ButtonOnlyZh", "unknown"),
+            ],
+        )
+
+    def test_dedione_order_now_followed_by_numeric_stock_does_not_bleed(self) -> None:
+        markdown = """
+# Special VPS Plans
+
+### 20260606-LAX.VPS.CMIN2.1C1G10G-Special-19.99
+
+$19.99 USD
+
+Annually
+
+- **1 CPU** vCore
+- **1GB** RAM
+- **10GB** SSD Storage
+- **Unlimited** Monthly Transfer
+- Location: **Los Angeles, US**
+
+$19.99 USD
+
+Annually
+
+[Order Now](https://dedione.com/store/special-vps-plans/20260606-lax-vps-cmin2-1c1g10g-special-1999)
+
+0 Available
+
+### 20261204-LAX.VPS.CMIN2.1C2G10G-Special-39.99
+
+$39.99 USD
+
+Annually
+
+- **1 CPU** vCore
+- **2GB** RAM
+- **10GB** SSD Storage
+- **Unlimited** Monthly Transfer
+- Location: **Los Angeles, US**
+
+$39.99 USD
+
+Annually
+
+[Order Now](https://dedione.com/store/special-vps-plans/20261204-laxvpscmin21c2g10g-special-3999)
+
+185 Available
+
+### 20250927-KC-Special-20.99
+
+$20.99 USD
+
+Annually
+
+- **1 CPU** vCore
+- **2GB** RAM
+- **40GB** NVMe Storage
+- **4TB Monthly** Transfer
+- Location: **Missouri, US**
+
+$20.99 USD
+
+Annually
+
+[Order Now](https://dedione.com/store/special-vps-plans/20250927-kc-special-2099)
+"""
+        plans = self.extract(markdown, slug="dedione")
+        self.assertEqual(len(plans), 3)
+        self.assertEqual(
+            [
+                (
+                    plan["product_name"],
+                    plan["native_amount"],
+                    plan["billing_cycle"],
+                    plan["availability"],
+                    plan["cpu"],
+                    plan["ram_mb"],
+                    plan["disk_gb"],
+                )
+                for plan in plans
+            ],
+            [
+                ("20260606-LAX.VPS.CMIN2.1C1G10G-Special-19.99", "19.99", "yearly", "out_of_stock", 1, 1024, 10),
+                ("20261204-LAX.VPS.CMIN2.1C2G10G-Special-39.99", "39.99", "yearly", "in_stock", 1, 2048, 10),
+                ("20250927-KC-Special-20.99", "20.99", "yearly", "unknown", 1, 2048, 40),
+            ],
+        )
+        self.assertTrue(all(plan["extraction_method"] == "firecrawl_markdown_card" for plan in plans))
+
+    def test_digitalvirt_trailing_pid_and_shouqing_attaches_to_each_plan(self) -> None:
+        markdown = """
+## 洛杉矶 9929 Gid: 5
+
+美国西海岸 CU-9929 回程 ，禁止长期占用带宽。
+
+最受欢迎
+
+L1-1C1G
+
+- 核心 **1核**
+- 内存 **1GB**
+- 存储 **20G NVMe**
+- 带宽 **100Mbps**
+- 流量 **1000G/月**
+
+¥ 39.00月付
+
+PID: 9
+
+售罄
+
+L2-1C2G
+
+- 核心 **1核**
+- 内存 **2GB**
+- 存储 **30G NVMe**
+- 带宽 **200Mbps**
+- 流量 **2000G/月**
+
+¥ 69.00月付
+
+PID: 10
+
+售罄
+
+L3-2C2G
+
+- 核心 **2核**
+- 内存 **2GB**
+- 存储 **40G NVMe**
+- 带宽 **300Mbps**
+- 流量 **3000G/月**
+
+¥ 99.00月付
+
+PID: 11
+"""
+        plans = self.extract(markdown, slug="digitalvirt")
+        self.assertEqual(
+            [
+                (
+                    plan["product_name"],
+                    plan["cpu"],
+                    plan["ram_mb"],
+                    plan["disk_gb"],
+                    plan["native_amount"],
+                    plan["native_currency"],
+                    plan["billing_cycle"],
+                    plan["availability"],
+                    plan["location"],
+                )
+                for plan in plans
+            ],
+            [
+                ("L1-1C1G", 1, 1024, 20, "39.00", "CNY", "monthly", "out_of_stock", "洛杉矶"),
+                ("L2-1C2G", 1, 2048, 30, "69.00", "CNY", "monthly", "out_of_stock", "洛杉矶"),
+                ("L3-2C2G", 2, 2048, 40, "99.00", "CNY", "monthly", "unknown", "洛杉矶"),
+            ],
+        )
+
+    def test_card_layouts_bagevm_cloudcone_ygvps_and_yinnet(self) -> None:
+        bagevm_plans = self.extract(
+            """
+##### Hong Kong Lite - TINY
+
+$2.99 USD
+
+Monthly
+
+1 vCPU
+
+1GB RAM
+
+20GB SSD
+
+4TB Transfer @1000Mbps (In & Out)
+
+Hong Kong
+
+[Order Now](https://www.bagevm.com/store/hong-kong-lite-servers/hong-kong-lite-tiny)
+""",
+            slug="bagevm",
+        )
+        self.assertEqual(len(bagevm_plans), 1)
+        self.assertEqual(bagevm_plans[0]["product_name"], "Hong Kong Lite - TINY")
+        self.assertEqual(bagevm_plans[0]["native_amount"], "2.99")
+        self.assertEqual(bagevm_plans[0]["billing_cycle"], "monthly")
+        self.assertEqual(bagevm_plans[0]["availability"], "unknown")
+        self.assertEqual(bagevm_plans[0]["cpu"], 1)
+        self.assertEqual(bagevm_plans[0]["ram_mb"], 1024)
+        self.assertEqual(bagevm_plans[0]["disk_gb"], 20)
+
+        cloudcone_plans = self.extract(
+            """
+# Affordable, Yet Powerful
+
+### SSD VPS 2
+
+**$3.83 /MO**Billed **$46** per year, USDFast Seller
+
+- 4 vCPU Cores
+- 2 GB Dedicated RAM
+- 60 GB Pure SSD Disk
+- 7 TB/Mo Bandwidth at 1 Gb/s
+
+[Deploy VPS](https://app.cloudcone.com/vps/517/create?token=ssd-vps-2)
+""",
+            slug="cloudcone",
+        )
+        self.assertEqual(len(cloudcone_plans), 2)
+        self.assertEqual(
+            [(plan["native_amount"], plan["billing_cycle"], plan["availability"]) for plan in cloudcone_plans],
+            [("3.83", "monthly", "unknown"), ("46", "yearly", "unknown")],
+        )
+
+        ygvps_plans = self.extract(
+            """
+##### 德阳电信云主机 4核 4GB A型
+
+库存100
+
+核心：4-32核
+内存：4-64GB
+带宽：15Mbps
+硬盘：60G SSD
+
+¥58.00起/ MONTHLY
+
+[立即购买](https://ygvps.net/cart?action=configureproduct&pid=418)
+""",
+            slug="ygvps",
+        )
+        self.assertEqual(len(ygvps_plans), 1)
+        self.assertEqual(ygvps_plans[0]["availability"], "in_stock")
+        self.assertEqual(ygvps_plans[0]["native_amount"], "58.00")
+        self.assertEqual(ygvps_plans[0]["billing_cycle"], "monthly")
+        self.assertEqual(ygvps_plans[0]["disk_gb"], 60)
+        self.assertNotEqual(ygvps_plans[0]["cpu"], 100)
+
+        yinnet_plans = self.extract(
+            """
+# 韓國VPS
+
+## 韓國雙ISP\\| VPS ①
+
+起$10.00 USD
+月繳
+
+CPU：1核
+
+內存：1GB
+
+硬盤：10GB
+
+帶寬：100Mbps
+""",
+            slug="yinnet",
+        )
+        self.assertEqual(len(yinnet_plans), 1)
+        self.assertEqual(yinnet_plans[0]["availability"], "unknown")
+        self.assertEqual(yinnet_plans[0]["billing_cycle"], "monthly")
+        self.assertEqual(yinnet_plans[0]["cpu"], 1)
+        self.assertEqual(yinnet_plans[0]["ram_mb"], 1024)
+        self.assertEqual(yinnet_plans[0]["disk_gb"], 10)
+
     def test_vcore_does_not_absorb_disk_and_ignored_columns_stay_out_of_the_name(self) -> None:
         plans = self.extract(
             """
@@ -934,6 +1262,16 @@ class DocTests(unittest.TestCase):
         self.assertIn("python3 -m unittest discover -s tests -v", text)
         self.assertIn("scripts/` and tests under `tests/` are MIT", text)
         self.assertIn("Dataset files remain CC BY 4.0.", text)
+        self.assertIn("examples/FIRECRAWL_BENCHMARK.md", text)
+        for token in (
+            "Firecrawl v2",
+            "firecrawl_extract_plans.py",
+            "open-vps-availability-data",
+            "ebbr-vps-mcp",
+            "ebbr.dev",
+        ):
+            self.assertIn(token, text[section:license_at])
+        self.assertTrue((REPO / "examples" / "FIRECRAWL_BENCHMARK.md").is_file())
 
     def test_dataset_card_names_the_public_repo(self) -> None:
         text = (REPO / "DATASET_CARD.md").read_text(encoding="utf-8")

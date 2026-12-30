@@ -37,7 +37,7 @@ USER_AGENT = (
 DEFAULT_API_URL = "https://api.firecrawl.dev/v2/scrape"
 DEFAULT_TIMEOUT = 30.0
 DEFAULT_RETRIES = 2
-DEFAULT_LIMIT = 3
+DEFAULT_LIMIT = 15
 DEFAULT_MAX_BYTES = 8 * 1024 * 1024
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_TARGETS = ROOT / "examples" / "firecrawl_targets.json"
@@ -59,20 +59,34 @@ PRICE_RE = re.compile(
     r"(?P<amt2>\d{1,7}(?:\.\d{1,2})?)(?!\d)\s*(?P<word>元|美元|USD|CNY|RMB)"
     r")"
     r"(?:"
-    r"\s*(?:(?:/|／|每)\s*|\bper\s+)"
+    r"(?:\s*起)?\s*(?:(?:/|／|每)\s*|\bper\s+)"
     r"(?P<cycle>yearly|annually|annual|year|yr|monthly|month|mo|月|年)"
     r"(?![A-Za-z])"
+    r"|"
+    r"\s*(?P<cycle_zh>月付|年付|月繳|年繳|月缴|年缴)"
     r")?",
     re.IGNORECASE,
 )
+ZERO_STOCK_PATTERN = (
+    r"(?<![\d.$¥￥/:-])\b0\s*(?:available|in\s+stock)\b|"
+    r"(?:剩余|剩餘|库存|庫存)\s*[:：]?\s*0(?![.\d])"
+)
+POSITIVE_STOCK_PATTERN = (
+    r"(?<![\d.$¥￥/:-])\b[1-9]\d{0,5}\s*(?:available|in\s+stock)\b|"
+    r"(?:剩余|剩餘|库存|庫存)\s*[:：]?\s*[1-9]\d{0,5}(?![.\d])|"
+    r"(?:库存|庫存)\s*不限"
+)
 OUT_OF_STOCK_RE = re.compile(
-    r"(?i)\bout of stock\b|\bsold out\b|无货|缺货|售罄|已售罄|已售完"
+    rf"(?i)\bout of stock\b|\bsold out\b|无货|缺货|售罄|已售罄|已售完|{ZERO_STOCK_PATTERN}"
 )
 # Order / buy buttons are calls to action, not stock statements.
-IN_STOCK_RE = re.compile(r"(?i)\bin stock\b|\bavailable now\b|有货|现货")
+IN_STOCK_RE = re.compile(
+    rf"(?i)\bin stock\b|\bavailable now\b|有货|现货|{POSITIVE_STOCK_PATTERN}"
+)
 STOCK_LABEL_RE = re.compile(
-    r"(?i)\bout of stock\b|\bsold out\b|\bin stock\b|\bavailable now\b|"
-    r"\border now\b|\bbuy now\b|\badd to cart\b|"
+    rf"(?i)\bout of stock\b|\bsold out\b|\bin stock\b|\bavailable now\b|"
+    rf"\border now\b|\bbuy now\b|\badd to cart\b|"
+    rf"{ZERO_STOCK_PATTERN}|{POSITIVE_STOCK_PATTERN}|"
     r"无货|缺货|售罄|已售罄|已售完|立即购买|立即订购|马上购买|立即下单|有货|现货"
 )
 LOCATION_ACTION_RE = re.compile(
@@ -81,7 +95,7 @@ LOCATION_ACTION_RE = re.compile(
 )
 CPU_WORD = r"vcores|vcore|vcpus|vcpu|cpus|cpu|cores|core|processor|处理器|线程核"
 CPU_RE = re.compile(
-    rf"(?i)(?<!\d)(\d{{1,3}})\s*(?:{CPU_WORD}|核)(?![A-Za-z])"
+    rf"(?i)(?<!\d)(\d{{1,3}})\s*(?:{CPU_WORD}|核(?!心))(?![A-Za-z])"
 )
 CPU_PREFIX_RE = re.compile(
     rf"(?i)(?<![A-Za-z])(?:{CPU_WORD})(?![A-Za-z])\s*[:：]?\s*(\d{{1,3}})(?!\d)"
@@ -89,7 +103,13 @@ CPU_PREFIX_RE = re.compile(
 EM_UNDERSCORE_RE = re.compile(r"(?<![A-Za-z0-9_])_(?!_)([^_\n]+?)_(?![A-Za-z0-9_])")
 EM_STAR_RE = re.compile(r"(?<!\*)\*(?!\*)([^*\n]+?)\*(?!\*)")
 CYCLE_LINE_RE = re.compile(
-    r"(?i)^(?:per\s+(?:month|monthly|year|yearly|annually|annual|mo|yr)|每月|每年)$"
+    r"(?i)^(?:(?:per\s+)?(?P<cycle>monthly|month|mo|yearly|annually|annual|year|yr)|"
+    r"(?P<cycle_zh>每月|每年|月付|年付|月繳|年繳|月缴|年缴))$"
+)
+TRAILING_META_LINE_RE = re.compile(
+    r"(?i)^(?:(?:pid|sku|id)\s*[:：#]?\s*[a-z0-9._-]+|"
+    r"(?:order\s+now|order|buy\s+now|buy|add\s+to\s+cart|deploy(?:\s+vps)?|purchase\s+plan|continue|"
+    r"立即购买|立即订购|马上购买|立即下单|购买|选购.*|選擇方案))$",
 )
 TIER_LABEL_RE = re.compile(
     r"(?i)^raid[-\s]*\d*\s*(?:nvme|ssd|hdd|sata)(?:\s+(?:nvme|ssd|hdd|sata))*$"
@@ -103,26 +123,26 @@ STARTING_PRICE_RE = re.compile(
 NON_PLAN_RE = re.compile(r"一次性服务费|保证金|额外每|升级项|处罚\s*\d")
 ROUTE_GROUPS = ("国际BGP", "精品BGP", "优质BGP")
 RAM_AFTER_RE = re.compile(
-    r"(?i)(?<!\d)(\d+(?:\.\d+)?)\s*(tb|gb|mb|g|m)\s*(?:ram|memory|内存|記憶體)"
+    r"(?i)(?<!\d)(\d+(?:\.\d+)?)\s*(tb|gb|mb|g|m)\s*(?:ram|memory|内存|內存|記憶體)(?!\s*[:：])"
 )
 RAM_BEFORE_RE = re.compile(
-    r"(?i)(?:ram|memory|内存|記憶體)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(tb|gb|mb|g|m)\b"
+    r"(?i)(?:ram|memory|内存|內存|記憶體)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(tb|gb|mb|g|m)\b"
 )
 RAM_MB_RE = re.compile(r"(?i)(?<!\d)(\d+(?:\.\d+)?)\s*mb\b")
 SIZE_RE = re.compile(r"(?i)(?<!\d)(\d+(?:\.\d+)?)\s*(tb|gb|mb|g|m)\b")
 DISK_AFTER_RE = re.compile(
-    r"(?i)(?<!\d)(\d+(?:\.\d+)?)\s*(tb|gb|g)\s*(?:ssd|nvme|hdd|disk|storage|硬盘|硬碟)"
+    r"(?i)(?<!\d)(\d+(?:\.\d+)?)\s*(tb|gb|g)\s*(?:ssd|nvme|hdd|disk|storage|硬盘|硬盤|硬碟)(?!\s*[:：])"
 )
 DISK_BEFORE_RE = re.compile(
-    r"(?i)(?:ssd|nvme|hdd|disk|storage|硬盘|硬碟)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(tb|gb|g)\b"
+    r"(?i)(?:ssd|nvme|hdd|disk|storage|硬盘|硬盤|硬碟)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(tb|gb|g)\b"
 )
 BANDWIDTH_RE = re.compile(
     r"(?i)("
-    r"\d+(?:\.\d+)?\s*(?:tb|gb)\s*(?:transfer|bandwidth|流量|带宽)"
+    r"\d+(?:\.\d+)?\s*(?:tb|gb)\s*(?:transfer|bandwidth|流量|带宽|帶寬)"
     r"(?:\s*@\s*\d+(?:\.\d+)?\s*(?:gb/s|mbps|gbps))?"
-    r"|(?:transfer|bandwidth|流量|带宽)\s*[:：]?\s*\d+(?:\.\d+)?\s*(?:tb|gb|mbps|gbps)"
+    r"|(?:transfer|bandwidth|流量|带宽|帶寬)\s*[:：]?\s*\d+(?:\.\d+)?\s*(?:tb|gb|mbps|gbps)"
     r"|\d+(?:\.\d+)?\s*(?:mbps|gbps)(?:\s*/\s*\d+(?:\.\d+)?\s*(?:tb|gb))?"
-    r"|不限流量|unmetered|unlimited(?:\s+transfer)?"
+    r"|不限流量|unmetered|unlimited(?:\s+(?:monthly\s+)?transfer)?"
     r")"
 )
 EMPTY_CELL = frozenset(
@@ -300,6 +320,7 @@ def utc_now() -> str:
 def strip_md(text: str) -> str:
     text = LINK_RE.sub(r"\1", text)
     text = ANCHOR_RE.sub(r"\1", text)
+    text = re.sub(r"(?<=[A-Za-z0-9])\*\*(?=[A-Za-z0-9])", " ", text)
     text = text.replace("**", "").replace("__", "").replace("~~", "").replace("`", "")
     previous = None
     while previous != text:
@@ -403,11 +424,19 @@ def cycle_of(token: str | None) -> str | None:
     if not token:
         return None
     value = token.casefold()
-    if value in {"year", "yr", "yearly", "annually", "annual", "年"}:
+    if value in {"year", "yr", "yearly", "annually", "annual", "年", "每年", "年付", "年繳", "年缴"}:
         return "yearly"
-    if value in {"month", "mo", "monthly", "月"}:
+    if value in {"month", "mo", "monthly", "月", "每月", "月付", "月繳", "月缴"}:
         return "monthly"
     return None
+
+
+def cycle_from_line(line: str) -> str | None:
+    plain = squash(strip_md(line))
+    match = CYCLE_LINE_RE.fullmatch(plain)
+    if not match:
+        return None
+    return cycle_of(match.group("cycle") or match.group("cycle_zh"))
 
 
 def parse_prices(text: str) -> list[Price]:
@@ -421,7 +450,7 @@ def parse_prices(text: str) -> list[Price]:
         currency = currency_of(match.group("sym"), match.group("word") or match.group("cword"))
         if amount is None or currency is None:
             continue
-        cycle = cycle_of(match.group("cycle"))
+        cycle = cycle_of(match.group("cycle") or match.group("cycle_zh"))
         key = (amount, currency, cycle)
         if key in seen:
             continue
@@ -976,6 +1005,168 @@ def parse_price_heading_card(
     return plans
 
 
+def _apply_fallback_cycle(prices: Sequence[Price], cycle: str | None) -> list[Price]:
+    if not cycle:
+        return list(prices)
+    return [
+        Price(
+            amount=price.amount,
+            currency=price.currency,
+            billing_cycle=price.billing_cycle or cycle,
+        )
+        for price in prices
+    ]
+
+
+def _clean_card_product_name(heading: str) -> str | None:
+    text = strip_md(heading).replace("\\|", "|")
+    text = STOCK_LABEL_RE.sub(" ", text)
+    text = squash(text).strip(" -—–|:：/")
+    if not text or text.casefold() in GENERIC_GROUPS:
+        return None
+    return text[:160]
+
+
+def _is_standalone_stock_line(line: str) -> bool:
+    plain = squash(strip_md(line))
+    if not plain or len(plain) > 60:
+        return False
+    if parse_prices(plain):
+        return False
+    if (
+        parse_cpu(plain, from_column=False) is not None
+        or parse_ram_mb(plain, from_column=False) is not None
+        or parse_disk_gb(plain, from_column=False) is not None
+    ):
+        return False
+    normalized = plain.replace("-", " ").replace("—", " ").replace("–", " ")
+    return bool(OUT_OF_STOCK_RE.search(normalized) or IN_STOCK_RE.search(normalized))
+
+
+def _is_trailing_meta_or_action_line(line: str) -> bool:
+    plain = squash(strip_md(line))
+    if not plain or len(plain) > 60:
+        return False
+    if parse_prices(plain):
+        return False
+    return TRAILING_META_LINE_RE.fullmatch(plain) is not None
+
+
+def _is_standalone_price_line(line: str) -> bool:
+    plain = squash(strip_md(line))
+    if not plain or not parse_prices(plain):
+        return False
+    if (
+        parse_cpu(plain, from_column=False) is not None
+        or parse_ram_mb(plain, from_column=False) is not None
+        or parse_disk_gb(plain, from_column=False) is not None
+        or parse_bandwidth(plain, from_column=False) is not None
+    ):
+        return False
+    leftover = PRICE_RE.sub(" ", plain)
+    leftover = squash(leftover).strip(" -—–|,:：/()（）起")
+    return leftover == "" or cycle_from_line(leftover) is not None
+
+
+def _scan_trailing_plan_context(
+    lines: Sequence[str],
+    start_index: int,
+    *,
+    skip: set[int],
+) -> tuple[str | None, list[str], set[int]]:
+    """Collect short cycle, PID/action, and stock lines immediately after a plan's price.
+
+    Stops before any new price, table row, list item, heading, or unrelated text so
+    trailing stock markers attach only to the current plan and never bleed forward.
+    """
+
+    cycle: str | None = None
+    stock_lines: list[str] = []
+    consumed: set[int] = set()
+    non_empty_seen = 0
+    for idx in range(start_index + 1, len(lines)):
+        if idx in skip:
+            break
+        raw = lines[idx]
+        stripped = raw.strip()
+        if not stripped:
+            continue
+        if stripped.startswith("#") or stripped.startswith("|") or LIST_MARKER_RE.match(raw):
+            break
+        if parse_prices(stripped):
+            break
+        non_empty_seen += 1
+        if non_empty_seen > 4:
+            break
+        found_cycle = cycle_from_line(stripped)
+        if found_cycle is not None:
+            if cycle is None:
+                cycle = found_cycle
+            consumed.add(idx)
+            continue
+        if _is_standalone_stock_line(stripped):
+            stock_lines.append(stripped)
+            consumed.add(idx)
+            continue
+        if _is_trailing_meta_or_action_line(stripped):
+            consumed.add(idx)
+            continue
+        break
+    return cycle, stock_lines, consumed
+
+
+def _scan_preceding_bullet_card(
+    lines: Sequence[str],
+    price_index: int,
+    *,
+    boundary: int,
+    skip: set[int],
+) -> tuple[str | None, list[str]]:
+    """Collect a contiguous bullet spec block (and optional short title) right above a bare price line."""
+
+    bullet_lines: list[str] = []
+    idx = price_index - 1
+    while idx > boundary:
+        if idx in skip:
+            break
+        raw = lines[idx]
+        stripped = raw.strip()
+        if not stripped:
+            idx -= 1
+            continue
+        if LIST_MARKER_RE.match(raw) and not parse_prices(stripped):
+            bullet_lines.append(stripped)
+            idx -= 1
+            continue
+        break
+    if not bullet_lines:
+        return None, []
+    bullet_lines.reverse()
+    title: str | None = None
+    while idx > boundary:
+        if idx in skip:
+            break
+        raw = lines[idx]
+        stripped = raw.strip()
+        if not stripped:
+            idx -= 1
+            continue
+        plain = squash(strip_md(stripped))
+        if (
+            not stripped.startswith("#")
+            and not stripped.startswith("|")
+            and not LIST_MARKER_RE.match(raw)
+            and not parse_prices(plain)
+            and not _is_standalone_stock_line(stripped)
+            and not _is_trailing_meta_or_action_line(stripped)
+            and len(plain) <= 60
+            and not plain.endswith(("。", ".", "!", "！", "?", "？"))
+        ):
+            title = plain
+        break
+    return title, bullet_lines
+
+
 def parse_card_section(
     section: Section,
     *,
@@ -988,12 +1179,23 @@ def parse_card_section(
     body_lines = [line.strip() for line in section.lines if line.strip() and not line.strip().startswith("#")]
     if len(body_lines) < 2:
         return []
-    price_lines = [line for line in body_lines if parse_prices(line)]
-    if len(price_lines) != 1:
+    price_indexes = [idx for idx, line in enumerate(body_lines) if parse_prices(line)]
+    if not price_indexes:
         return []
-    prices = parse_prices(price_lines[0])
+    price_sets = [tuple(parse_prices(body_lines[idx])) for idx in price_indexes]
+    unique_price_sets = list(dict.fromkeys(price_sets))
+    if len(unique_price_sets) != 1:
+        return []
+    prices = list(unique_price_sets[0])
     if not prices:
         return []
+    inferred_cycle: str | None = None
+    for idx in price_indexes:
+        if idx + 1 < len(body_lines):
+            inferred_cycle = cycle_from_line(body_lines[idx + 1])
+            if inferred_cycle is not None:
+                break
+    prices = _apply_fallback_cycle(prices, inferred_cycle)
     combined = " ".join(strip_md(line) for line in body_lines)
     cpu = parse_cpu(combined, from_column=False)
     ram = parse_ram_mb(combined, from_column=False)
@@ -1001,7 +1203,7 @@ def parse_card_section(
     bandwidth = parse_bandwidth(combined, from_column=False)
     if cpu is None and ram is None and disk is None and bandwidth is None:
         return []
-    product_name = clean_group_name(section.heading, section.level) or clean_text(section.heading)
+    product_name = _clean_card_product_name(section.heading) or clean_text(section.heading)
     location = location_from_text(section.heading) or location_from_text(combined)
     return _plans_from_prices(
         target=target,
@@ -1068,19 +1270,144 @@ def parse_section(
         )
         if card_plans:
             return card_plans
+    last_boundary = -1
     for index, line in enumerate(lines):
         if index in skip:
             continue
-        plans.extend(
-            parse_loose_line(
-                line,
-                target=target,
-                observed_at=observed_at,
-                plan_group=plan_group,
-                heading=section.heading,
-                level=section.level,
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if _is_standalone_price_line(stripped):
+            prices = parse_prices(stripped)
+            trailing_cycle, trailing_stock, consumed = _scan_trailing_plan_context(
+                lines,
+                index,
+                skip=skip,
             )
+            prices = _apply_fallback_cycle(prices, trailing_cycle)
+            title, bullet_lines = _scan_preceding_bullet_card(
+                lines,
+                index,
+                boundary=last_boundary,
+                skip=skip,
+            )
+            if bullet_lines:
+                combined = " ".join(strip_md(item) for item in (*bullet_lines, stripped, *trailing_stock))
+                cpu = parse_cpu(combined, from_column=False)
+                ram = parse_ram_mb(combined, from_column=False)
+                disk = parse_disk_gb(combined, from_column=False)
+                bandwidth = parse_bandwidth(combined, from_column=False)
+                if cpu is not None or ram is not None or disk is not None or bandwidth is not None:
+                    location = (
+                        location_from_text(section.heading or "") if section.level >= 2 and section.heading else None
+                    ) or location_from_text(combined)
+                    plans.extend(
+                        _plans_from_prices(
+                            target=target,
+                            observed_at=observed_at,
+                            plan_group=plan_group,
+                            product_name=title[:160] if title else None,
+                            location=location,
+                            cpu=cpu,
+                            ram_mb=ram,
+                            disk_gb=disk,
+                            bandwidth=bandwidth,
+                            prices=prices,
+                            availability=resolve_availability(combined, section.heading),
+                            method="firecrawl_markdown_card",
+                        )
+                    )
+                    skip.update(consumed)
+                    last_boundary = max(consumed) if consumed else index
+                    continue
+            if trailing_cycle or trailing_stock:
+                augmented = " ".join(part for part in (stripped, *trailing_stock) if part)
+                loose_plans = parse_loose_line(
+                    augmented,
+                    target=target,
+                    observed_at=observed_at,
+                    plan_group=plan_group,
+                    heading=section.heading,
+                    level=section.level,
+                )
+                if loose_plans:
+                    if trailing_cycle:
+                        loose_plans = [
+                            Plan(
+                                provider_slug=plan.provider_slug,
+                                provider_name=plan.provider_name,
+                                source_url=plan.source_url,
+                                plan_group=plan.plan_group,
+                                product_name=plan.product_name,
+                                location=plan.location,
+                                cpu=plan.cpu,
+                                ram_mb=plan.ram_mb,
+                                disk_gb=plan.disk_gb,
+                                bandwidth=plan.bandwidth,
+                                native_amount=plan.native_amount,
+                                native_currency=plan.native_currency,
+                                billing_cycle=plan.billing_cycle or trailing_cycle,
+                                availability=plan.availability,
+                                observed_at=plan.observed_at,
+                                extraction_method=plan.extraction_method,
+                            )
+                            for plan in loose_plans
+                        ]
+                    plans.extend(loose_plans)
+                    skip.update(consumed)
+                    last_boundary = max(consumed) if consumed else index
+                    continue
+        loose_plans = parse_loose_line(
+            line,
+            target=target,
+            observed_at=observed_at,
+            plan_group=plan_group,
+            heading=section.heading,
+            level=section.level,
         )
+        if loose_plans:
+            trailing_cycle, trailing_stock, consumed = _scan_trailing_plan_context(
+                lines,
+                index,
+                skip=skip,
+            )
+            if trailing_stock or trailing_cycle:
+                stock_blob = " ".join(trailing_stock)
+                updated: list[Plan] = []
+                for plan in loose_plans:
+                    availability = plan.availability
+                    if stock_blob:
+                        trailing_avail = resolve_availability(stock_blob, None)
+                        if trailing_avail == "out_of_stock" or (
+                            availability == "unknown" and trailing_avail == "in_stock"
+                        ):
+                            availability = trailing_avail
+                    updated.append(
+                        Plan(
+                            provider_slug=plan.provider_slug,
+                            provider_name=plan.provider_name,
+                            source_url=plan.source_url,
+                            plan_group=plan.plan_group,
+                            product_name=plan.product_name,
+                            location=plan.location,
+                            cpu=plan.cpu,
+                            ram_mb=plan.ram_mb,
+                            disk_gb=plan.disk_gb,
+                            bandwidth=plan.bandwidth,
+                            native_amount=plan.native_amount,
+                            native_currency=plan.native_currency,
+                            billing_cycle=plan.billing_cycle or trailing_cycle,
+                            availability=availability,
+                            observed_at=plan.observed_at,
+                            extraction_method=plan.extraction_method,
+                        )
+                    )
+                loose_plans = updated
+                skip.update(consumed)
+                last_boundary = max(consumed) if consumed else index
+            else:
+                last_boundary = index
+            plans.extend(loose_plans)
     return plans
 
 
@@ -1554,7 +1881,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Extract VPS plans from Firecrawl markdown. "
-            "Defaults to the three sample targets and refuses a missing API key in live mode."
+            "Defaults to the 15 sample targets (capped by --limit, default 15) "
+            "and refuses a missing API key in live mode."
         )
     )
     parser.add_argument("--targets", type=Path, default=DEFAULT_TARGETS)
