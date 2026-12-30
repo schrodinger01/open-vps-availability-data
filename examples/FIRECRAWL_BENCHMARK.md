@@ -43,7 +43,7 @@ Every figure in this report comes directly from the Round 1 Firecrawl API respon
 | `digitalvirt` | 200 | 1 | 17,905 | 2,804 | 4 (`4 unk`) | 4 (`4 oos`) | 4 standalone `售罄` lines appear after price and `PID: N` |
 | `ygvps` | 200 | 1 | 25,219 | 3,162 | 8 (`8 unk`) | 8 (`8 in`) | 8 cards with numeric `库存100`–`库存1000` plus `立即购买` |
 | `yinnet` | 200 | 1 | 30,386 | 619 | 4 (`4 unk`) | 4 (`4 unk`) | 4 Traditional Chinese cards (`起$.. USD` / `月繳`), no stock statement |
-| **Total** | **15/15** | **15** | — | **83,586** | **255 (`70 oos, 0 in, 185 unk`)** | **258 (`79 oos, 13 in, 166 unk`)** | **+9 `out_of_stock`, +13 `in_stock`, −19 `unknown`** |
+| **Total** | **15/15** | **15** | — | **83,588** | **255 (`70 oos, 0 in, 185 unk`)** | **258 (`79 oos, 13 in, 166 unk`)** | **+9 `out_of_stock`, +13 `in_stock`, −19 `unknown`** |
 
 *Abbreviations: `oos` = `out_of_stock`, `in` = `in_stock`, `unk` = `unknown`. Fixtures committed under `examples/fixtures/` omit image links and GreenCloud's language-switcher links for size; plan text is unchanged.*
 
