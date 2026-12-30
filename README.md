@@ -101,30 +101,51 @@ Cursor, `~/.cursor/mcp.json`:
 
 ## Firecrawl vendor plan extract
 
+```mermaid
+flowchart LR
+    FC["Firecrawl v2 (/v2/scrape)"]
+    EX["firecrawl_extract_plans.py"]
+    DATA["open-vps-availability-data"]
+    MCP["ebbr-vps-mcp"]
+    SITE["ebbr.dev"]
+
+    FC --> EX --> DATA --> MCP --> SITE
+```
+
 `scripts/firecrawl_extract_plans.py` turns provider pricing pages into normalized plan records. It is a Python 3.12 standard-library program and calls the Firecrawl scrape API with a direct HTTP `POST` (`Authorization: Bearer`, JSON body, markdown format, main content only). It complements the ebbr catalog snapshot. It does not modify `data/` or `scripts/export_open_vps_dataset.py`.
 
-The default target list is `examples/firecrawl_targets.json` (three pages, and `--limit` defaults to 3 so a live run cannot walk an open-ended set):
+The default target list is `examples/firecrawl_targets.json` (**15 real-world English, Simplified Chinese, and Traditional Chinese pricing pages**, and `--limit` defaults to `15` so a single command replays or scrapes the full benchmark set while still capping custom target files):
 
-- RackNerd, <https://www.racknerd.com/kvm-vps> — 7 KVM rows. The plan cell is the name (`512 MB RAM` through `12 GB RAM`). Prices are USD yearly or monthly. `ORDER NOW` is a button, so every row stays `"unknown"`.
-- SpartanHost, <https://spartanhost.org/vps> — price-headed cards plus high-volume and storage tables, USD per month. `[OUT OF STOCK - Seattle]` is `"out_of_stock"`. `[ORDER - Dallas]`, `[ORDER - ASHBURN]`, `[ORDER - Seattle]`, and `[Order Now]` stay `"unknown"`.
-- 野草云, <https://www.yecaoyun.com/Virtual/hk_amd_vps.html> — 27 Hong Kong AMD rows in three BGP tables (`优质BGP`, `精品BGP`, `国际BGP`), CNY `元/月`. `[立即购买]` stays `"unknown"`. Upgrade items and FAQ lines are not plans.
+- **Tables & classic lists**: RackNerd (`ORDER NOW` stays `"unknown"`), Evoxt (`Deploy` stays `"unknown"`), 野草云 (3 BGP tables, `立即购买` stays `"unknown"`), 狗云 (47 rows mixing `售罄` and `[购买]`).
+- **Cards & mixed stock signals**: SpartanHost (`OUT OF STOCK - Seattle` vs order links), DediOne (`0 Available` / `185 Available` / `82 Available` placed right after `[Order Now]`), BAGEVM (`Order Now` only), CloudCone (monthly-equivalent + annual cards with `Deploy VPS`), DigitalVirt (standalone `售罄` line after price and `PID: N`), 六六云 (configurable cards with `库存 N` / `缺货`), 云谷互联 (`库存100`–`库存1000` numeric stock), YINNET (Traditional Chinese cards, no stock statement).
+- **Main-content pruning edge cases**: GreenCloudVPS, OrangeVPS, and ZgoCloud (see [`examples/FIRECRAWL_BENCHMARK.md`](./examples/FIRECRAWL_BENCHMARK.md) for the Round 1 empirical findings and 3-page Markdown+rules vs. Firecrawl JSON comparison).
 
 BandwagonHost is not a Firecrawl target. Its public catalog is already JSON at <https://bandwagonhost.com/order/catalog.json>.
 
 The API key is read only from the environment. Copy `.env.example` and export `FIRECRAWL_API_KEY`. `FIRECRAWL_API_URL` defaults to `https://api.firecrawl.dev/v2/scrape`; a self-hosted Firecrawl Local endpoint works the same way. `.env` is gitignored. The script does not load that file itself.
 
-`examples/fixtures/` holds saved real Firecrawl v2 scrape responses for those three pages (captured with `onlyMainContent: true`, 1 credit per page). `examples/firecrawl_sample_output.json` is an offline replay of those real captures (`metadata.mode` is `fixtures`). Replaying fixtures makes no network calls. Run live mode with `FIRECRAWL_API_KEY` when you want a fresh scrape. Missing specs, locations, and groups stay `null`. Stock stays `"unknown"` unless the page text says `in stock` / `available now` / `有货` / `现货`, or an out-of-stock phrase such as `out of stock`, `sold out`, `无货`, `缺货`, or `售罄`. Order and buy buttons (`ORDER NOW`, `Buy Now`, `Add to Cart`, `立即购买`, `立即订购`, and the same kind of link) do not mean `"in_stock"`.
+`examples/fixtures/` holds saved real Firecrawl v2 scrape responses for all 15 targets (captured with `onlyMainContent: true`, 1 credit per page; Round 1 fixtures omit image links and GreenCloud's language-switcher links for size). `examples/firecrawl_sample_output.json` is an offline replay of those real captures (`metadata.mode` is `fixtures`, 258 extracted records). Replaying fixtures makes no network calls. Run live mode with `FIRECRAWL_API_KEY` when you want a fresh scrape. Missing specs, locations, and groups stay `null`.
+
+Strict stock rules:
+- **Explicit out of stock (`"out_of_stock"`)**: phrases such as `out of stock`, `sold out`, `无货`, `缺货`, `售罄` (including standalone trailing `售罄` after `PID: N`), and numeric zero inventory (`0 Available`, `0 in stock`, `剩余 0`, `库存 0`) — even when an `Order Now` or `立即购买` button appears in the same plan block.
+- **Explicit in stock (`"in_stock"`)**: phrases such as `in stock`, `available now`, `有货`, `现货`, and positive numeric inventory (`N Available`, `N in stock`, `剩余 N`, `库存 N`, `库存不限`).
+- **Unstated stock (`"unknown"`)**: order and buy buttons (`ORDER NOW`, `Order Now`, `Buy Now`, `Add to Cart`, `Deploy`, `Deploy VPS`, `立即购买`, `立即订购`, `[购买]`, and similar links) never imply `"in_stock"`.
+
+Full Round 1 benchmark numbers (15 pages, latencies, credit accounting, `ORDER NOW` / `0 Available` edge cases, and 3-page Markdown+rules vs. JSON extraction comparison) are in [`examples/FIRECRAWL_BENCHMARK.md`](./examples/FIRECRAWL_BENCHMARK.md).
 
 ```bash
+# Replay all 15 saved Firecrawl v2 fixtures offline (0 credits, no network)
 python3 scripts/firecrawl_extract_plans.py \
   --from-fixtures examples/fixtures \
   --out-json examples/firecrawl_sample_output.json
 
+# Live scrape a single target (1 credit, requires FIRECRAWL_API_KEY)
 python3 scripts/firecrawl_extract_plans.py \
   --limit 1 \
   --provider racknerd \
   --out-json /tmp/racknerd-plans.json
 
+# Run offline unit tests
 python3 -m unittest discover -s tests -v
 ```
 
